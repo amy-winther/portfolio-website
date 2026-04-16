@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amy Winther</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Lora:ital,wght@0,400;0,500;1,400&amp;family=Fragment+Mono&amp;family=Urbanist:wght@300;500&amp;family=Old+Standard+TT:ital@1&amp;family=Inter:ital@1&amp;display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --lavender: #CBC8E5;
+    --near-black: #21201E;
+    --red: #FB3413;
+    --yellow: #DFEC68;
+    --mauve: #CC9CC6;
+
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface-dark: #21201E;
+    --surface-mid: #ebebea;
+    --border: rgba(0,0,0,0.08);
+    --border-mid: rgba(0,0,0,0.14);
+    --text-primary: #21201E;
+    --text-secondary: #6b6b65;
+    --text-tertiary: #a8a8a0;
+    --text-inverse: #ffffff;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Lora', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  /* ── Header collapsed state ── */
+  header {
+    padding: 56px 0 40px;
+    border-bottom: 0.5px solid var(--border-mid);
+    margin-bottom: 36px;
+    transition: padding 0.35s ease, margin 0.35s ease;
+  }
+
+  .site-name {
+    font-family: 'Geist', sans-serif;
+    font-size: clamp(38px, 8vw, 62px);
+    font-weight: 600;
+    letter-spacing: -2px;
+    color: var(--text-primary);
+    line-height: 0.95;
+    margin: 0;
+    transition: font-size 0.35s ease, opacity 0.35s ease, max-height 0.35s ease;
+    overflow: hidden;
+  }
+
+  .site-tagline {
+    font-family: 'Lora', serif;
+    font-size: clamp(17px, 2.8vw, 22px);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    letter-spacing: -0.2px;
+    margin-top: 14px;
+    max-width: 500px;
+    transition: opacity 0.25s ease, max-height 0.35s ease, margin 0.35s ease;
+    overflow: hidden;
+  }
+
+  /* Collapsed — compact name below nav */
+  header.collapsed {
+    padding: 20px 0;
+    margin-bottom: 24px;
+  }
+
+  header.collapsed .header-top {
+    margin-bottom: 8px;
+  }
+
+  header.collapsed .site-name {
+    font-size: 18px;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  header.collapsed .site-tagline {
+    opacity: 0;
+    max-height: 0;
+    margin-top: 0;
+  }
+
+  .header-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+  }
+
+  header.collapsed .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .about-link {
+    font-family: 'Fragment Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+  .about-link:hover { color: var(--text-primary); }
+  .feed-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Pins ── */
+  .pins {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pin {
+    font-size: 11px;
+    font-family: 'Fragment Mono', monospace;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .pin:hover, .pin.active {
+    background: var(--text-primary);
+    color: var(--text-inverse);
+    border-color: var(--text-primary);
+  }
+
+  /* ── Feed ── */
+  .feed {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  header, .feed-toolbar {
+    max-width: 100%;
+  }
+
+  /* ── Post cards ── */
+  .post {
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
+
+  .post.hidden { display: none; }
+
+  /* Default card */
+  .post-inner {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.4rem;
+  }
+
+  /* Dark card variant */
+  .post.dark .post-inner {
+    background: var(--surface-dark);
+  }
+
+  /* Image card variant */
+  .post.image-card .post-inner {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .post.image-card .post-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .post.image-card .post-content-over {
+    padding: 1.1rem 1.4rem;
+    background: var(--surface-dark);
+  }
+
+  /* ── Post meta ── */
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .post-date {
+    font-size: 11px;
+    font-family: 'Fragment Mono', monospace;
+    color: var(--text-tertiary);
+  }
+
+  .post.dark .post-date,
+  .post.image-card .post-date { color: rgba(255,255,255,0.35); }
+
+  .post-tag {
+    font-size: 10px;
+    font-family: 'Fragment Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-mid);
+    color: var(--text-tertiary);
+    text-transform: lowercase;
+  }
+
+  .post.dark .post-tag,
+  .post.image-card .post-tag {
+    border-color: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ── Post body ── */
+  .post-body {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-primary);
+  }
+
+  .post.dark .post-body,
+  .post.image-card .post-body {
+    color: rgba(255,255,255,0.88);
+  }
+
+  .post-body h2 {
+    font-family: 'Geist', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+
+  .post-body p { margin-bottom: 10px; }
+  .post-body p:last-child { margin-bottom: 0; }
+
+  .post-body a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    opacity: 0.6;
+  }
+  .post-body a:hover { opacity: 1; }
+
+  /* Code block */
+  .post-body pre {
+    background: var(--surface-mid);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: 'Fragment Mono', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin-top: 10px;
+    color: var(--text-primary);
+  }
+
+  .post.dark .post-body pre {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* Inline code */
+  .post-body code {
+    font-family: 'Fragment Mono', monospace;
+    font-size: 12px;
+    background: var(--surface-mid);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  /* Article link card */
+  .article-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--surface-mid);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s;
+  }
+  .article-link:hover { background: #e0dfda; }
+  .article-link-text { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .article-link-source { font-size: 11px; color: var(--text-tertiary); font-family: 'Fragment Mono', monospace; margin-top: 2px; }
+  .article-link-arrow { font-size: 16px; color: var(--text-tertiary); flex-shrink: 0; }
+
+  /* Brief embed card */
+  .brief-embed {
+    background: var(--surface-mid);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.1rem;
+    margin-top: 10px;
+  }
+  .brief-embed-title {
+    font-family: 'Geist', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+  .brief-embed-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .brief-pill {
+    font-size: 11px;
+    font-family: 'Fragment Mono', monospace;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-mid);
+    color: var(--text-secondary);
+  }
+  .brief-line {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.15s ease;
+    z-index: 100;
+  }
+  .theme-toggle:hover { background: var(--text-primary); border-color: var(--text-primary); }
+  .theme-toggle:hover .toggle-icon { filter: invert(1); }
+
+  /* ── Dark mode ── */
+  body.dark {
+    --bg: #111110;
+    --surface: #1c1c1a;
+    --surface-dark: #0a0a09;
+    --surface-mid: #252523;
+    --border: rgba(255,255,255,0.07);
+    --border-mid: rgba(255,255,255,0.13);
+    --text-primary: #f0efe9;
+    --text-secondary: #8a8a82;
+    --text-tertiary: #555550;
+    --text-inverse: #1a1a18;
+  }
+
+  body.dark .article-link:hover { background: #2e2e2b; }
+  body.dark .post-body pre { background: rgba(255,255,255,0.05); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  header { animation: fadeUp 0.4s ease both; }
+  .post { animation: fadeUp 0.4s ease both; }
+  .post:nth-child(1) { animation-delay: 0.05s; }
+  .post:nth-child(2) { animation-delay: 0.1s; }
+  .post:nth-child(3) { animation-delay: 0.15s; }
+  .post:nth-child(4) { animation-delay: 0.2s; }
+  .post:nth-child(5) { animation-delay: 0.25s; }
+
+  /* ── Mother Board editorial hero ── */
+  .mb-hero {
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 0 60px;
+    position: relative;
+  }
+
+  .mb-title {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(56px, 10vw, 110px);
+    font-weight: 500;
+    letter-spacing: -3px;
+    line-height: 0.92;
+    color: var(--text-primary);
+    margin: 0 0 28px;
+  }
+
+  .mb-intro {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: clamp(17px, 2vw, 22px);
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0;
+  }
+
+  .mb-scroll-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 0;
+    font-family: 'Fragment Mono', monospace;
+    font-size: 14px;
+    color: var(--text-tertiary);
+    animation: nudge 2s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* Parallax card reveal */
+  .parallax-tile {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .parallax-tile.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .writing-gallery {
+    column-count: 3;
+    column-gap: 12px;
+  }
+
+  .quote-tile, .photo-tile {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .quote-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--tile-bg);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem 1.75rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    overflow: hidden;
+  }
+
+  .quote-tile:hover {
+    transform: scale(0.985);
+    opacity: 0.92;
+  }
+
+  .tile-tag {
+    display: inline-block;
+    font-family: 'Old Standard TT', serif;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--tile-accent);
+    border: 1px solid var(--tile-accent);
+    padding: 3px 14px;
+    border-radius: 999px;
+    align-self: center;
+    margin-bottom: 1.25rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tile-quote {
+    font-family: 'Urbanist', sans-serif;
+    font-size: clamp(20px, 3vw, 36px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--tile-text);
+    text-align: center;
+    letter-spacing: -0.5px;
+    flex: 1;
+  }
+
+  .tile-attribution {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--tile-accent);
+    text-align: center;
+    margin-top: 1.25rem;
+  }
+
+  .photo-tile {
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .photo-tile:hover {
+    transform: scale(0.985);
+    opacity: 0.92;
+  }
+
+  .photo-tile img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .gallery-intro {
+    column-span: all;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+
+  .quote-tile:hover .tile-tag {
+    background: var(--tile-accent);
+    color: var(--tile-bg);
+    border-color: var(--tile-accent);
+  }
+    .writing-gallery { column-count: 2; }
+  }
+
+  @media (max-width: 520px) {
+    .writing-gallery { column-count: 1; }
+    .page { padding: 0 16px 100px; }
+    header { padding: 32px 0 28px; }
+    .header-top { margin-bottom: 20px; }
+    .feed-toolbar { margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header id="siteHeader">
+    <div class="header-top">
+      <div class="header-identity"></div>
+      <nav style="display:flex; gap:20px; align-items:center;">
+        <a class="about-link" href="https://www.linkedin.com/in/amywinther/" target="_blank">LinkedIn</a>
+        <a class="about-link" href="https://amywinther.substack.com" target="_blank">Substack</a>
+        <a class="about-link" href="#">About</a>
+      </nav>
+    </div>
+    <h1 class="site-name">Amy Winther</h1>
+    <p class="site-tagline">Head of Product Design at Square, previously Zapier and Zillow.</p>
+  </header>
+
+  <div class="feed-toolbar">
+    <nav class="pins">
+      <button class="pin active" data-filter="all">All</button>
+      <button class="pin" data-filter="prototype">Prototypes</button>
+      <button class="pin" data-filter="writing">Mother Board</button>
+      <button class="pin" data-filter="snippet">Snippets</button>
+    </nav>
+  </div>
+
+  <div class="feed">
+
+    <!-- Post 1 — the brief as first post -->
+    <article class="post dark" data-tags="snippet">
+      <div class="post-inner">
+        <div class="post-meta">
+          <span class="post-date">Apr 8, 2026</span>
+          <span class="post-tag">snippet</span>
+        </div>
+        <div class="post-body">
+          <h2>First post. The brief that became the site.</h2>
+          <p>I've been mulling a feed-as-portfolio for a while. Traditional portfolios freeze you in time. This is living proof of building — reverse-chronological, never outdated, no algorithm.</p>
+          <div class="brief-embed">
+            <p class="brief-embed-title">amywinther.com — Portfolio brief</p>
+            <div class="brief-embed-row">
+              <span class="brief-pill">feed not portfolio</span>
+              <span class="brief-pill">claude-powered posting</span>
+              <span class="brief-pill">anti-X</span>
+            </div>
+            <p class="brief-line">Crisp white. Bold typography. Pins for Prototypes, Writing, Snippets. The brief that became the first post.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Post 2 — snippet / code -->
+    <article class="post" data-tags="snippet">
+      <div class="post-inner">
+        <div class="post-meta">
+          <span class="post-date">Mar 28, 2026</span>
+          <span class="post-tag">snippet</span>
+        </div>
+        <div class="post-body">
+          <p>Little trick I keep coming back to — storing UI mood state in a CSS custom property so the whole theme responds to a single JS write:</p>
+          <pre>document.documentElement.style
+  .setProperty('--mood', value);</pre>
+          <p style="margin-top:10px; font-size:13px; color: var(--text-secondary);">One line. Every color, every shadow, every transition inherits from it. Scales surprisingly far.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Post 3 — prototype with visual -->
+    <article class="post" data-tags="prototype">
+      <div class="post-inner" style="padding:0; overflow:hidden;">
+        <!-- Visual header -->
+        <div class="visual-header" style="position:relative; height:220px; background:#1a1a18; overflow:hidden;">
+          <svg width="100%" height="100%" viewBox="0 0 680 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mood gradient orbs -->
+            <defs>
+              <radialGradient id="orb1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c8a96e" stop-opacity="0.55"></stop>
+                <stop offset="100%" stop-color="#c8a96e" stop-opacity="0"></stop>
+              </radialGradient>
+              <radialGradient id="orb2" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#7b9ea6" stop-opacity="0.5"></stop>
+                <stop offset="100%" stop-color="#7b9ea6" stop-opacity="0"></stop>
+              </radialGradient>
+              <radialGradient id="orb3" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#a67b8a" stop-opacity="0.4"></stop>
+                <stop offset="100%" stop-color="#a67b8a" stop-opacity="0"></stop>
+              </radialGradient>
+            </defs>
+            <rect width="680" height="220" fill="#1a1a18"></rect>
+            <ellipse cx="160" cy="90" rx="200" ry="180" fill="url(#orb1)"></ellipse>
+            <ellipse cx="480" cy="140" rx="220" ry="160" fill="url(#orb2)"></ellipse>
+            <ellipse cx="340" cy="60" rx="180" ry="140" fill="url(#orb3)"></ellipse>
+            <!-- Mood scale bars -->
+            <g opacity="0.25">
+              <rect x="40" y="170" width="3" height="30" rx="1.5" fill="white"></rect>
+              <rect x="50" y="160" width="3" height="40" rx="1.5" fill="white"></rect>
+              <rect x="60" y="155" width="3" height="45" rx="1.5" fill="white"></rect>
+              <rect x="70" y="148" width="3" height="52" rx="1.5" fill="white"></rect>
+              <rect x="80" y="158" width="3" height="42" rx="1.5" fill="white"></rect>
+              <rect x="90" y="163" width="3" height="37" rx="1.5" fill="white"></rect>
+              <rect x="100" y="155" width="3" height="45" rx="1.5" fill="white"></rect>
+            </g>
+            <!-- Label -->
+            <text x="40" y="48" font-family="'Fragment Mono', monospace" font-size="10" fill="white" opacity="0.35">prototype · Mar 14, 2026</text>
+            <text x="40" y="130" font-family="'Geist', sans-serif" font-size="22" font-weight="600" fill="white" opacity="0.9" letter-spacing="-0.5">Moody</text>
+            <text x="40" y="152" font-family="'Lora', serif" font-size="13" fill="white" opacity="0.5">A UI that shifts with your emotional state</text>
+          </svg>
+        </div>
+        <!-- Text content below visual -->
+        <div style="padding: 1.1rem 1.4rem;">
+          <div class="post-meta" style="margin-bottom:8px;">
+            <span class="post-date">Mar 14, 2026</span>
+            <span class="post-tag">prototype</span>
+          </div>
+          <div class="post-body">
+            <p>What if an interface adapted its visual weight to how you were feeling? Built a proof-of-concept where a single mood input rewrites the entire design system in real time. Calmer inputs pull the contrast down; higher energy snaps it up.</p>
+            <p style="font-size:13px; color:var(--text-secondary); margin-top:8px; font-family:'Fragment Mono',monospace;">Mood as a first-class design input.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Post 3.5 — large typographic pull-quote card -->
+    <article class="post" data-tags="snippet">
+      <div class="post-inner" style="padding: 2rem 1.75rem; background: var(--surface-mid);">
+        <div class="post-meta">
+          <span class="post-date">Mar 2, 2026</span>
+          <span class="post-tag">snippet</span>
+        </div>
+        <p style="font-family:'Lora',serif; font-size:22px; line-height:1.45; font-style:italic; color:var(--text-primary); margin-top:6px;">"The best design feedback I ever got: <em>I don't notice it</em> — which means it's working."</p>
+        <p style="font-size:12px; color:var(--text-tertiary); font-family:'Fragment Mono',monospace; margin-top:14px;">Still chasing that.</p>
+      </div>
+    </article>
+
+    <!-- Post 4 — Mother Board launch post -->
+    <article class="post" data-tags="writing">
+      <div class="post-inner">
+        <div class="post-meta">
+          <span class="post-date">Sep 12, 2025</span>
+          <span class="post-tag">writing</span>
+        </div>
+        <div class="post-body">
+          <p>I've been in tech for 14 years, married with three kids under seven. The hardest career moment wasn't a big launch or a tough reorg — it was coming back from maternity leave as a first-time mom. Mother Board is the space I wish had existed.</p>
+          <a class="article-link" href="https://amywinther.substack.com/p/welcome-to-mother-board" target="_blank">
+            <div>
+              <p class="article-link-text">Welcome to Mother Board</p>
+              <p class="article-link-source">Mother Board · Substack</p>
+            </div>
+            <span class="article-link-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Post 5 — Mother Board: on identity -->
+    <article class="post" data-tags="writing">
+      <div class="post-inner">
+        <div class="post-meta">
+          <span class="post-date">Oct 3, 2025</span>
+          <span class="post-tag">writing</span>
+        </div>
+        <div class="post-body">
+          <p>"Motherboard" is the one thing tech actually named well. Primary circuit. Backbone. Connector. Power distribution. Holding all the core systems in place. That's us — leaders and mothers both.</p>
+          <a class="article-link" href="https://amywinther.substack.com" target="_blank">
+            <div>
+              <p class="article-link-text">Behind the name</p>
+              <p class="article-link-source">Mother Board · Substack</p>
+            </div>
+            <span class="article-link-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Post 6 — Mother Board: maternity leave -->
+    <article class="post dark" data-tags="writing">
+      <div class="post-inner">
+        <div class="post-meta">
+          <span class="post-date">Nov 7, 2025</span>
+          <span class="post-tag">writing</span>
+        </div>
+        <div class="post-body">
+          <h2>The badge that took three months</h2>
+          <p>Day one back from mat leave. No access to pumping rooms. IT pointed me to a kiosk to "submit a ticket." Three months later it was approved. A woman at the front desk fixed it in five minutes. Women helping women — still the only survival tactic some days in a world not built for us.</p>
+          <a class="article-link" href="https://amywinther.substack.com" target="_blank" style="background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12);">
+            <div>
+              <p class="article-link-text" style="color: rgba(255,255,255,0.88);">Coming back</p>
+              <p class="article-link-source">Mother Board · Substack</p>
+            </div>
+            <span class="article-link-arrow" style="color: rgba(255,255,255,0.4);">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+
+
+
+  </div>
+
+  <!-- Writing gallery — shown when Writing pin is active -->
+  <div id="writingGallery" style="display:none;">
+
+    <!-- Hero section -->
+    <div class="mb-hero">
+      <h2 class="mb-title">Mother Board</h2>
+      <p class="mb-intro">I started Mother Board because I couldn't find the conversations I needed. Executive leaders, big tech, motherhood — the unpolished reality of doing all three.</p>
+      <div class="mb-scroll-hint">↓</div>
+    </div>
+
+    <!-- Cards section -->
+    <div class="writing-gallery" id="mbCards">
+      <a class="quote-tile parallax-tile" href="https://amywinther.substack.com/p/welcome-to-mother-board" target="_blank" style="--tile-bg:#CC9CC6; --tile-text:#21201E; --tile-accent:#DFEC68;">
+        <span class="tile-tag">ambition</span>
+        <p class="tile-quote">"It wasn't a move out of survival. It was out of curiosity. Capacity. Desire."</p>
+        <span class="tile-attribution">— Amy Loh</span>
+      </a>
+
+      <a class="photo-tile parallax-tile" href="https://amywinther.substack.com" target="_blank">
+        <img src="images/photo_0.jpg" alt="Interview guest">
+      </a>
+
+      <a class="quote-tile parallax-tile" href="https://amywinther.substack.com/p/welcome-to-mother-board" target="_blank" style="--tile-bg:#CBC8E5; --tile-text:#FB3413; --tile-accent:#FB3413; --tile-weight:500;">
+        <span class="tile-tag">ambition</span>
+        <p class="tile-quote">"When I'm having a good time at work, everything else feels lighter."</p>
+        <span class="tile-attribution">— Amy Loh</span>
+      </a>
+
+      <a class="quote-tile parallax-tile" href="https://amywinther.substack.com" target="_blank" style="--tile-bg:#21201E; --tile-text:#CBC8E5; --tile-accent:#DFEC68;">
+        <span class="tile-tag">identity</span>
+        <p class="tile-quote">"Primary circuit. Backbone. Connector. Holding all the core systems in place. That's us."</p>
+        <span class="tile-attribution">— Amy Winther</span>
+      </a>
+
+      <a class="photo-tile parallax-tile" href="https://amywinther.substack.com" target="_blank">
+        <img src="images/photo_1.jpg" alt="Interview guest">
+      </a>
+
+      <a class="quote-tile parallax-tile" href="https://amywinther.substack.com" target="_blank" style="--tile-bg:#DFEC68; --tile-text:#21201E; --tile-accent:#FB3413;">
+        <span class="tile-tag">motherhood</span>
+        <p class="tile-quote">"Women helping women — still the only survival tactic some days in a world not built for us."</p>
+        <span class="tile-attribution">— Amy Winther</span>
+      </a>
+
+      <a class="photo-tile parallax-tile" href="https://amywinther.substack.com" target="_blank">
+        <img src="images/photo_2.jpg" alt="Interview guest">
+      </a>
+
+      <a class="quote-tile parallax-tile" href="https://amywinther.substack.com" target="_blank" style="--tile-bg:#21201E; --tile-text:#CC9CC6; --tile-accent:#CBC8E5;">
+        <span class="tile-tag">community</span>
+        <p class="tile-quote">"After years of mentoring behind closed doors, it's time to put a spotlight on what we're actually experiencing."</p>
+        <span class="tile-attribution">— Amy Winther</span>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Theme toggle -->
+<button class="theme-toggle" id="themeToggle" title="Toggle theme">
+  <span class="toggle-icon">◐</span>
+</button>
+
+<script>
+  // Theme toggle
+  const toggle = document.getElementById('themeToggle');
+  const body = document.body;
+  const saved = localStorage.getItem('aw-theme');
+  if (saved === 'dark') body.classList.add('dark');
+
+  toggle.addEventListener('click', () => {
+    body.classList.toggle('dark');
+    localStorage.setItem('aw-theme', body.classList.contains('dark') ? 'dark' : 'light');
+  });
+
+  // Pin filters
+  const pins = document.querySelectorAll('.pin');
+  const posts = document.querySelectorAll('.post');
+  const feed = document.querySelector('.feed');
+  const gallery = document.getElementById('writingGallery');
+  const siteHeader = document.getElementById('siteHeader');
+
+  // Parallax card reveal via IntersectionObserver
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  function setupParallax() {
+    document.querySelectorAll('.parallax-tile').forEach(el => {
+      el.classList.remove('visible');
+      observer.observe(el);
+    });
+  }
+
+  pins.forEach(pin => {
+    pin.addEventListener('click', () => {
+      pins.forEach(p => p.classList.remove('active'));
+      pin.classList.add('active');
+      const filter = pin.dataset.filter;
+
+      if (filter === 'all') {
+        siteHeader.classList.remove('collapsed');
+        feed.style.display = 'flex';
+        gallery.style.display = 'none';
+        posts.forEach(post => post.classList.remove('hidden'));
+      } else {
+        siteHeader.classList.add('collapsed');
+
+        if (filter === 'writing') {
+          feed.style.display = 'none';
+          gallery.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(setupParallax, 100);
+        } else {
+          feed.style.display = 'flex';
+          gallery.style.display = 'none';
+          posts.forEach(post => {
+            if (post.dataset.tags.includes(filter)) {
+              post.classList.remove('hidden');
+            } else {
+              post.classList.add('hidden');
+            }
+          });
+        }
+      }
+    });
+  });
+</script>
+
+
+</body></html>
